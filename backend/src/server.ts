@@ -17,6 +17,7 @@ if (!apiKey || apiKey === "your-deepseek-api-key-here") {
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
+const HOST = process.env.HOST || "127.0.0.1";
 
 app.use(configureCors());
 app.use(express.json({ limit: "1mb" }));
@@ -28,7 +29,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/ask", askRouter);
 app.use("/api/geocode", geocodeRouter);
 
-app.listen(PORT, () => {
-  console.log(`[aimap] backend listening on http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`[aimap] backend listening on http://${HOST}:${PORT}`);
   console.log(`[aimap] model: ${process.env.DEEPSEEK_MODEL}`);
 });

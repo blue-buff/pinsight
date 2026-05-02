@@ -15,18 +15,29 @@ type AskBody = {
 };
 
 const VALID_LANGS: ReplyLanguage[] = ["auto", "en", "zh"];
+const VALID_ROLES = ["user", "assistant"] as const;
+
+type ValidMessage = { role: "user" | "assistant"; content: string };
 
 askRouter.post("/", async (req, res) => {
   const body = req.body as Partial<AskBody>;
+  const messagesOk =
+    Array.isArray(body.messages) &&
+    body.messages.length > 0 &&
+    body.messages.every(
+      (m) => VALID_ROLES.includes(m.role) && typeof m.content === "string",
+    );
+
   if (
     typeof body.lat !== "number" ||
     typeof body.lng !== "number" ||
-    !Array.isArray(body.messages) ||
-    body.messages.length === 0
+    !messagesOk
   ) {
-    res.status(400).json({ error: "lat, lng, and non-empty messages array required" });
+    res.status(400).json({ error: "lat, lng, and non-empty messages array with valid role/content required" });
     return;
   }
+
+  const typedMessages = body.messages as ValidMessage[];
 
   const language: ReplyLanguage =
     body.language && VALID_LANGS.includes(body.language) ? body.language : "auto";
@@ -39,8 +50,8 @@ askRouter.post("/", async (req, res) => {
     region: body.region,
   });
 
-  const isFirst = body.messages.length === 1;
-  const firstUserContent = body.messages[0].content;
+  const isFirst = typedMessages.length === 1;
+  const firstUserContent = typedMessages[0].content;
   const composed: ChatMessage[] = [
     { role: "system", content: buildSystemPrompt(language) },
     {
@@ -49,7 +60,7 @@ askRouter.post("/", async (req, res) => {
         ? `${locationContext}\n\n${firstUserContent}`
         : `${locationContext}\n\n(initial question) ${firstUserContent}`,
     },
-    ...body.messages.slice(1).map((m) => ({ role: m.role, content: m.content })),
+    ...typedMessages.slice(1),
   ];
 
   res.setHeader("Content-Type", "text/event-stream");

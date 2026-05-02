@@ -44,13 +44,12 @@ The frontend never talks to DeepSeek directly — it goes through the backend so
 ## Quick start
 
 ```bash
-# 1. Install
-pnpm install:all          # or:  pnpm -C backend install && pnpm -C frontend install
-pnpm install              # root, just for `concurrently`
+# 1. Setup (installs deps + creates backend/.env if missing)
+pnpm setup
 
 # 2. Configure the backend
-cp backend/.env.example backend/.env
 # edit backend/.env and set DEEPSEEK_API_KEY=sk-...
+# get a key at https://platform.deepseek.com/
 
 # 3. Run
 pnpm dev                  # boots backend (3001) + frontend (5173) together

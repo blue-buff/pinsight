@@ -15,7 +15,7 @@ export function loadPersisted(): Persisted | null {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Persisted;
-    if (!Array.isArray(parsed.pins) || typeof parsed.conversations !== "object") {
+    if (!Array.isArray(parsed.pins) || typeof parsed.conversations !== "object" || parsed.conversations === null) {
       return null;
     }
     return {

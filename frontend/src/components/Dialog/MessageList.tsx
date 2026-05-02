@@ -7,12 +7,17 @@ type Props = { messages: Message[] };
 export function MessageList({ messages }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom while content grows.
+  // Auto-scroll to bottom only if the user is already near the bottom.
+  // Prevents hijacking the scroll position while the user is reading earlier
+  // content during a stream.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    el.scrollTop = el.scrollHeight;
-  }, [messages, messages.length, messages[messages.length - 1]?.content]);
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    if (nearBottom) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [messages.length, messages[messages.length - 1]?.content]);
 
   return (
     <div

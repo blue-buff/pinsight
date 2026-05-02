@@ -36,10 +36,21 @@ function formatTime(ts: number): string {
 export function HistoryItem({ pin, conversation, onClick, onDelete }: Props) {
   const title = pin.placeName || formatLatLng(pin.lat, pin.lng);
   const sub = [pin.region, pin.country].filter(Boolean).join(", ");
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onClick();
+    }
+  };
+
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
-      className="w-full text-left px-4 py-3 hover:bg-white/5 transition-colors group flex flex-col gap-1 border-b border-white/5"
+      onKeyDown={handleKeyDown}
+      className="w-full text-left px-4 py-3 hover:bg-white/5 transition-colors group flex flex-col gap-1 border-b border-white/5 cursor-pointer outline-none focus-visible:bg-white/8"
     >
       <div className="flex items-baseline justify-between gap-2">
         <div className="flex-1 min-w-0">
@@ -60,6 +71,6 @@ export function HistoryItem({ pin, conversation, onClick, onDelete }: Props) {
         </div>
       </div>
       <div className="text-[12px] text-white/55 leading-snug line-clamp-2">{preview(conversation)}</div>
-    </button>
+    </div>
   );
 }
