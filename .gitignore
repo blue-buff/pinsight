@@ -1,0 +1,32 @@
+node_modules/
+dist/
+build/
+.DS_Store
+
+# typescript build cache
+*.tsbuildinfo
+
+# env
+.env
+.env.local
+.env.*.local
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# editor
+.vscode/
+.idea/
+*.swp
+
+# misc
+coverage/
+.cache/
+
+# claude code session files (not part of the project)
+.claude/
+
+# bundle output from `pnpm bundle`
+dist-pack/

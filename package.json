@@ -1,0 +1,20 @@
+{
+  "name": "aimap",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interactive 3D globe for AI-guided geography & history exploration",
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c cyan,magenta \"pnpm -C backend dev\" \"pnpm -C frontend dev\"",
+    "build": "pnpm -C backend build && pnpm -C frontend build",
+    "install:all": "pnpm -C backend install && pnpm -C frontend install",
+    "setup": "node scripts/setup.mjs",
+    "bundle": "bash scripts/pack.sh"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
