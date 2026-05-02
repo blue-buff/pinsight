@@ -117,8 +117,8 @@ export function Globe() {
     };
   }, []);
 
-  // Active-pin lifecycle: lock/unlock controls, run any fly-to animation,
-  // then pause the render loop while the dialog is open. Pin positions are
+  // Active-pin lifecycle: lock/unlock controls, fly camera in/out, then
+  // pause the render loop while the dialog is open. Pin positions are
   // anchored to screen coords captured at click time (not reprojected), so
   // freezing the scene under an open dialog is safe and saves real GPU.
   useEffect(() => {
@@ -138,28 +138,23 @@ export function Globe() {
     controls.enableRotate = !dialogOpen;
     controls.enablePan = false;
 
-    if (!dialogOpen) {
-      // Resume so the next user gesture / fly-to is rendered. The idle-pause
-      // timer (set up in the one-shot effect via controls "end") will pause
-      // again after damping settles.
-      g.resumeAnimation?.();
-      return;
-    }
-
-    // Dialog is opening: maybe fly to the pin, then pause once it lands.
-    const pin = useAppStore.getState().pins.find((p) => p.id === activePinId);
     let flyDuration = 0;
-    if (pin) {
-      const pov = g.pointOfView();
-      const dLat = Math.abs(pov.lat - pin.lat);
-      const dLng = Math.abs(pov.lng - pin.lng);
-      if (dLat > 30 || dLng > 30) {
-        g.pointOfView({ lat: pin.lat, lng: pin.lng, altitude: 1.6 }, 900);
-        flyDuration = 900;
+
+    if (!dialogOpen) {
+      // Dialog closed: zoom out to the global initial view.
+      g.pointOfView(INITIAL_POV, 800);
+      flyDuration = 800;
+    } else {
+      // Dialog opening: zoom in to the active pin.
+      const pin = useAppStore.getState().pins.find((p) => p.id === activePinId);
+      if (pin) {
+        g.pointOfView({ lat: pin.lat, lng: pin.lng, altitude: 1.2 }, 1000);
+        flyDuration = 1000;
       }
     }
+
     g.resumeAnimation?.();
-    const t = setTimeout(() => g.pauseAnimation?.(), flyDuration + 100);
+    const t = setTimeout(() => g.pauseAnimation?.(), flyDuration + 200);
     return () => clearTimeout(t);
   }, [activePinId]);
 
