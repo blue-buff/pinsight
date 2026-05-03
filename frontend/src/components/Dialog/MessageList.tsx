@@ -23,7 +23,7 @@ export function MessageList({ messages }: Props) {
     <div
       ref={ref}
       className="scroll-y px-4 py-3 overflow-y-auto flex flex-col gap-3"
-      style={{ maxHeight: 320 }}
+      style={{ maxHeight: "min(320px, 40vh)" }}
     >
       {messages.map((m, i) => {
         if (m.role === "user") {

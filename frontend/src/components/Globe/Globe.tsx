@@ -148,7 +148,7 @@ export function Globe() {
       // Dialog opening: zoom in to the active pin.
       const pin = useAppStore.getState().pins.find((p) => p.id === activePinId);
       if (pin) {
-        g.pointOfView({ lat: pin.lat, lng: pin.lng, altitude: 1.2 }, 1000);
+        g.pointOfView({ lat: pin.lat, lng: pin.lng, altitude: 0.8 }, 1000);
         flyDuration = 1000;
       }
     }
